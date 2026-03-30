@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Task Manager</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .app {
+      width: 400px;
+      background: white;
+      border-radius: 15px;
+      padding: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 10px;
+    }
+
+    input {
+      flex: 1;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      padding: 10px 15px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      color: white;
+      font-weight: bold;
+    }
+
+    .add-btn {
+      background: #28a745;
+    }
+
+    .add-btn:hover {
+      background: #218838;
+    }
+
+    .task-list {
+      margin-top: 20px;
+    }
+
+    .task {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f1f3f5;
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      transition: 0.2s;
+    }
+
+    .task:hover {
+      transform: scale(1.02);
+    }
+
+    .delete-btn {
+      background: #dc3545;
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    .delete-btn:hover {
+      background: #c82333;
+    }
+
+    .empty {
+      text-align: center;
+      color: #888;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="app">
+  <h1>📋 Task Manager</h1>
+
+  <div class="input-group">
+    <input id="title" placeholder="Nhập công việc..." />
+    <button class="add-btn" onclick="addTask()">Add</button>
+  </div>
+
+  <div class="task-list" id="list"></div>
+</div>
+
+<script>
+const API = "http://localhost:5000/tasks";
+
+async function loadTasks() {
+  const res = await fetch(API);
+  const data = await res.json();
+
+  const list = document.getElementById("list");
+  list.innerHTML = "";
+
+  if (data.length === 0) {
+    list.innerHTML = "<p class='empty'>Chưa có công việc nào</p>";
+    return;
+  }
+
+  data.forEach(task => {
+    const div = document.createElement("div");
+    div.className = "task";
+
+    div.innerHTML = `
+      <span>${task.title}</span>
+      <button class="delete-btn" onclick="deleteTask('${task._id}')">X</button>
+    `;
+
+    list.appendChild(div);
+  });
+}
+
+async function addTask() {
+  const title = document.getElementById("title").value;
+
+  if (!title) return alert("Nhập nội dung!");
+
+  await fetch(API, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ title })
+  });
+
+  document.getElementById("title").value = "";
+  loadTasks();
+}
+
+async function deleteTask(id) {
+  await fetch(API + "/" + id, { method: "DELETE" });
+  loadTasks();
+}
+
+loadTasks();
+</script>
+
+</body>
+</html>
